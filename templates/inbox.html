@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Inbox - Second Brain{% endblock %}
+
+{% block content %}
+<div>
+    <h1 class="text-2xl font-bold text-gray-800 mb-2">Inbox</h1>
+    <p class="text-gray-500 mb-6">Items needing review (low confidence or unprocessed)</p>
+
+    {% if captures %}
+    <div class="space-y-4">
+        {% for capture in captures %}
+        <div class="p-4 bg-white rounded-lg border border-gray-200">
+            <p class="text-gray-800 mb-3">{{ capture.raw_text }}</p>
+
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 text-xs text-gray-400">
+                    <span>{{ capture.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                    {% if capture.confidence %}
+                    <span class="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded">
+                        {{ "%.0f"|format(capture.confidence * 100) }}% confidence
+                    </span>
+                    {% endif %}
+                </div>
+
+                <div class="flex gap-2">
+                    <select
+                        class="text-xs px-2 py-1 border rounded category-select"
+                        data-capture-id="{{ capture.id }}"
+                    >
+                        <option value="">Set category...</option>
+                        <option value="project" {% if capture.category == 'project' %}selected{% endif %}>Project</option>
+                        <option value="idea" {% if capture.category == 'idea' %}selected{% endif %}>Idea</option>
+                        <option value="action" {% if capture.category == 'action' %}selected{% endif %}>Action</option>
+                        <option value="person" {% if capture.category == 'person' %}selected{% endif %}>Person</option>
+                        <option value="admin" {% if capture.category == 'admin' %}selected{% endif %}>Admin</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-12 text-gray-400">
+        <p>Inbox is empty. Nice work!</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelectorAll('.category-select').forEach(select => {
+        select.addEventListener('change', async (e) => {
+            const captureId = e.target.dataset.captureId;
+            const category = e.target.value;
+
+            if (!category) return;
+
+            try {
+                await fetch(`/api/captures/${captureId}?category=${category}`, {
+                    method: 'PATCH'
+                });
+                e.target.parentElement.innerHTML = `<span class="text-green-600 text-xs">Updated!</span>`;
+            } catch (err) {
+                console.error(err);
+            }
+        });
+    });
+</script>
+{% endblock %}

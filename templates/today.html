@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Today - Second Brain{% endblock %}
+
+{% block content %}
+<div>
+    <h1 class="text-2xl font-bold text-gray-800 mb-2">Today</h1>
+    <p class="text-gray-500 mb-6">{{ today.strftime('%A, %B %d, %Y') }}</p>
+
+    <!-- Daily Digest -->
+    <section class="mb-8">
+        <h2 class="text-lg font-semibold text-gray-700 mb-3">Daily Digest</h2>
+        {% if digest %}
+        <div class="p-4 bg-blue-50 rounded-lg border border-blue-100">
+            <p class="text-gray-700 whitespace-pre-line">{{ digest.content }}</p>
+        </div>
+        {% else %}
+        <div class="p-4 bg-gray-50 rounded-lg border border-gray-200 text-gray-400">
+            No digest generated for today yet. Run the nightly processing job.
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Due Actions -->
+    <section class="mb-8">
+        <h2 class="text-lg font-semibold text-gray-700 mb-3">Due Actions</h2>
+        {% if actions %}
+        <div class="space-y-3">
+            {% for action in actions %}
+            <div class="p-3 bg-white rounded-lg border border-gray-200 flex items-start gap-3">
+                <input type="checkbox" class="mt-1 rounded">
+                <div class="flex-1">
+                    <p class="text-gray-800">{{ action.next_action or action.raw_text }}</p>
+                    {% if action.due_date %}
+                    <span class="text-xs {% if action.due_date < today %}text-red-500{% else %}text-gray-400{% endif %}">
+                        Due: {{ action.due_date.strftime('%Y-%m-%d') }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-4 bg-gray-50 rounded-lg border border-gray-200 text-gray-400">
+            No actions due today.
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Recent Captures -->
+    <section>
+        <h2 class="text-lg font-semibold text-gray-700 mb-3">Recent Captures</h2>
+        {% if recent %}
+        <div class="space-y-3">
+            {% for capture in recent %}
+            <div class="p-3 bg-white rounded-lg border border-gray-200">
+                <p class="text-gray-800 text-sm">{{ capture.raw_text }}</p>
+                <div class="mt-2 flex items-center gap-2 text-xs text-gray-400">
+                    <span>{{ capture.created_at.strftime('%H:%M') }}</span>
+                    {% if capture.category %}
+                    <span class="px-2 py-0.5 bg-gray-100 rounded">{{ capture.category }}</span>
+                    {% endif %}
+                    {% if capture.project_tag %}
+                    <span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded">{{ capture.project_tag }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-4 bg-gray-50 rounded-lg border border-gray-200 text-gray-400">
+            No recent captures.
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

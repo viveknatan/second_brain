@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Search - Second Brain{% endblock %}
+
+{% block content %}
+<div>
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">Search</h1>
+
+    <form method="get" class="mb-8">
+        <div class="flex gap-2">
+            <input
+                type="text"
+                name="q"
+                value="{{ query or '' }}"
+                placeholder="Search captures..."
+                class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                autofocus
+            >
+            <select name="category" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <option value="">All categories</option>
+                <option value="project" {% if category == 'project' %}selected{% endif %}>Project</option>
+                <option value="idea" {% if category == 'idea' %}selected{% endif %}>Idea</option>
+                <option value="action" {% if category == 'action' %}selected{% endif %}>Action</option>
+                <option value="person" {% if category == 'person' %}selected{% endif %}>Person</option>
+                <option value="admin" {% if category == 'admin' %}selected{% endif %}>Admin</option>
+            </select>
+            <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                Search
+            </button>
+        </div>
+    </form>
+
+    {% if query %}
+    <div class="mb-4 text-sm text-gray-500">
+        Found {{ captures|length }} result(s) for "{{ query }}"
+    </div>
+    {% endif %}
+
+    {% if captures %}
+    <div class="space-y-4">
+        {% for capture in captures %}
+        <div class="p-4 bg-white rounded-lg border border-gray-200">
+            <p class="text-gray-800">{{ capture.raw_text }}</p>
+
+            {% if capture.summary %}
+            <p class="text-sm text-gray-500 mt-2 italic">{{ capture.summary }}</p>
+            {% endif %}
+
+            <div class="mt-3 flex items-center gap-2 text-xs text-gray-400">
+                <span>{{ capture.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                {% if capture.category %}
+                <span class="px-2 py-0.5 bg-gray-100 rounded">{{ capture.category }}</span>
+                {% endif %}
+                {% if capture.project_tag %}
+                <span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded">{{ capture.project_tag }}</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% elif query %}
+    <div class="text-center py-12 text-gray-400">
+        <p>No results found.</p>
+    </div>
+    {% else %}
+    <div class="text-center py-12 text-gray-400">
+        <p>Enter a search term to find captures.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

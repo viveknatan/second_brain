@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }} - Second Brain{% endblock %}
+
+{% block content %}
+<div>
+    <div class="mb-6">
+        <a href="/projects" class="text-sm text-blue-600 hover:text-blue-800">&larr; All projects</a>
+    </div>
+
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">{{ project.name }}</h1>
+        <span class="text-sm px-3 py-1 rounded
+            {% if project.status == 'active' %}bg-green-100 text-green-700
+            {% elif project.status == 'paused' %}bg-yellow-100 text-yellow-700
+            {% else %}bg-gray-100 text-gray-500{% endif %}">
+            {{ project.status }}
+        </span>
+    </div>
+
+    {% if captures %}
+    <div class="space-y-4">
+        {% for capture in captures %}
+        <div class="p-4 bg-white rounded-lg border border-gray-200">
+            <p class="text-gray-800">{{ capture.raw_text }}</p>
+
+            {% if capture.summary %}
+            <p class="text-sm text-gray-500 mt-2 italic">{{ capture.summary }}</p>
+            {% endif %}
+
+            {% if capture.next_action %}
+            <div class="mt-2 p-2 bg-blue-50 rounded text-sm text-blue-700">
+                Next: {{ capture.next_action }}
+            </div>
+            {% endif %}
+
+            <div class="mt-3 flex items-center gap-2 text-xs text-gray-400">
+                <span>{{ capture.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                {% if capture.category %}
+                <span class="px-2 py-0.5 bg-gray-100 rounded">{{ capture.category }}</span>
+                {% endif %}
+                {% if capture.due_date %}
+                <span class="px-2 py-0.5 bg-red-100 text-red-700 rounded">Due: {{ capture.due_date }}</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-12 text-gray-400">
+        <p>No captures for this project yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
